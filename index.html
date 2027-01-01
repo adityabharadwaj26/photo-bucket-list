@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17130f">
+<title>January Photo Bucket List</title>
+<style>
+  :root{
+    --bg:#17130f; --card:#221c16; --card2:#2b231b; --line:#3a3027;
+    --text:#f2e9dd; --muted:#a89a88; --accent:#e8a24a; --good:#7fc08a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.4;-webkit-font-smoothing:antialiased}
+  body{padding:var(--pad) var(--pad) 120px;max-width:860px;margin:0 auto}
+  :root{--pad:18px}
+
+  header{padding:14px 2px 6px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:clamp(26px,7vw,36px);margin:6px 0 4px;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+
+  /* progress panel */
+  .progress{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,rgba(23,19,15,0));
+    padding:10px 0 14px;margin-top:4px}
+  .prow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 14px}
+  .ring{flex:none;width:56px;height:56px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .ptext{flex:1;min-width:0}
+  .ptext b{font-size:16px}
+  .ptext span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .streak{flex:none;text-align:center;padding-left:12px;border-left:1px solid var(--line)}
+  .streak b{display:block;font-size:20px;color:var(--accent);line-height:1.1}
+  .streak span{font-size:11px;color:var(--muted)}
+
+  /* filters */
+  .filters{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;padding-bottom:2px}
+  .filters button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+  .filters button.on{background:var(--accent);color:#1d1508;border-color:var(--accent)}
+
+  /* list */
+  ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:13px 14px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s;
+    user-select:none}
+  li:active{transform:scale(.995)}
+  li.done{background:var(--card2);border-color:#3f5238}
+  li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:#6b7a5f}
+  .box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #5b4d3d;margin-top:1px;
+    display:grid;place-items:center;transition:all .15s}
+  li.done .box{background:var(--good);border-color:var(--good)}
+  .box svg{opacity:0;transition:opacity .15s}
+  li.done .box svg{opacity:1}
+  .body{flex:1;min-width:0}
+  .num{color:var(--accent);font-weight:700;font-size:13px;margin-right:6px}
+  .title{font-size:16px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tag{font-size:11px;letter-spacing:.04em;color:var(--muted);background:#2a221b;border-radius:6px;padding:2px 7px}
+  .when{font-size:11px;color:var(--good);padding:2px 0}
+  li.done .when{display:inline}
+  .when{display:none}
+
+  .empty{color:var(--muted);text-align:center;padding:30px 0;font-size:14px}
+
+  footer{margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:8px 14px;font-size:13px;cursor:pointer}
+  .note{color:var(--muted);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#f2e9dd;color:#1d1508;
+    padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:all .25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">31 ideas · one month</div>
+  <h1>January Photo Bucket List</h1>
+  <p class="sub">One small photo a day. No pressure to do all of them, just pick up the camera.</p>
+</header>
+
+<div class="progress">
+  <div class="prow">
+    <div class="ring">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="24" fill="none" stroke="#3a3027" stroke-width="5"/>
+        <circle id="ringFill" cx="28" cy="28" r="24" fill="none" stroke="#e8a24a" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+      </svg>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="ptext">
+      <b id="count">0 of 31 done</b>
+      <span id="nextHint">Start with #1 — morning coffee or tea.</span>
+    </div>
+    <div class="streak"><b id="streak">0</b><span>day streak</span></div>
+  </div>
+</div>
+
+<div class="filters" id="filters">
+  <button data-f="all" class="on">All 31</button>
+  <button data-f="todo">To shoot</button>
+  <button data-f="done">Done</button>
+</div>
+
+<ul id="list"></ul>
+<p class="empty" id="empty" hidden>Nothing here yet. Switch the filter and keep shooting.</p>
+
+<footer>
+  <span class="note" id="saved">Saved on this device</span>
+  <button class="reset" id="reset">Reset all</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [
+  ["Photograph your morning coffee or tea.", "Light"],
+  ["Capture the first sunlight entering your room.", "Light"],
+  ["Take a self-portrait using a mirror.", "Portrait"],
+  ["Photograph something through a window.", "Framing"],
+  ["Try a flat lay of your everyday essentials.", "Details"],
+  ["Capture a shadow falling across a wall.", "Light"],
+  ["Photograph your favourite corner at home.", "Home"],
+  ["Take a close-up of something with an interesting texture.", "Details"],
+  ["Photograph your breakfast from directly above.", "Food"],
+  ["Try a photo using window backlight.", "Light"],
+  ["Capture a reflection in a mirror or glass.", "Reflection"],
+  ["Photograph your shoes or outfit before stepping out.", "Everyday"],
+  ["Take a photo using a foreground element.", "Composition"],
+  ["Capture something in motion.", "Motion"],
+  ["Photograph a plant from a different angle.", "Nature"],
+  ["Try a minimal photo with lots of negative space.", "Composition"],
+  ["Capture the details of your neighbourhood.", "Street"],
+  ["Photograph a book you're currently reading.", "Still life"],
+  ["Make an ordinary object look like a product advertisement.", "Still life"],
+  ["Take a silhouette photo.", "Light"],
+  ["Photograph something colourful.", "Colour"],
+  ["Try a close-up portrait or self-portrait.", "Portrait"],
+  ["Capture a candid moment at home.", "Home"],
+  ["Photograph your evening light.", "Light"],
+  ["Create a photo using leading lines.", "Composition"],
+  ["Try a monochrome photo.", "Colour"],
+  ["Capture a reflection in a puddle or window.", "Reflection"],
+  ["Photograph the same subject from three different angles.", "Series"],
+  ["Make a creative composition using everyday objects.", "Still life"],
+  ["Take a photo that tells a little story.", "Story"],
+  ["Recreate one of your favourite photos from this month.", "Own eye"]
+];
+
+const KEY = "jan-photo-bucket-v1";
+let state = load();
+let filter = "all";
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+const listEl = document.getElementById("list");
+const ring = document.getElementById("ringFill");
+const CIRC = 150.8;
+
+function render(){
+  listEl.innerHTML = "";
+  ITEMS.forEach(([text, tag], i) => {
+    const done = !!state[i];
+    if (filter === "todo" && done) return;
+    if (filter === "done" && !done) return;
+    const li = document.createElement("li");
+    li.className = done ? "done" : "";
+    li.innerHTML = `
+      <div class="box"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-6.5" fill="none" stroke="#17130f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="body">
+        <div class="title"><span class="num">${String(i+1).padStart(2,"0")}</span>${text}</div>
+        <div class="meta"><span class="tag">${tag}</span><span class="when">Done ${done ? new Date(state[i]).toLocaleDateString(undefined,{day:"numeric",month:"short"}) : ""}</span></div>
+      </div>`;
+    li.addEventListener("click", () => toggle(i));
+    listEl.appendChild(li);
+  });
+  document.getElementById("empty").hidden = listEl.children.length > 0;
+  updateProgress();
+}
+
+function toggle(i){
+  if (state[i]) { delete state[i]; toast("Unmarked — no worries"); }
+  else { state[i] = Date.now(); }
+  save(); render();
+}
+
+function updateProgress(){
+  const total = ITEMS.length;
+  const done = ITEMS.reduce((n,_,i)=> n + (state[i]?1:0), 0);
+  const pct = Math.round(done/total*100);
+  document.getElementById("count").textContent = `${done} of ${total} done`;
+  document.getElementById("pct").textContent = pct + "%";
+  ring.style.strokeDashoffset = CIRC * (1 - done/total);
+
+  // next hint
+  const nextIdx = ITEMS.findIndex((_,i)=> !state[i]);
+  const hint = document.getElementById("nextHint");
+  if (nextIdx === -1) hint.textContent = "All 31 done. That's a full month of looking.";
+  else if (done === 0) hint.textContent = `Start with #${nextIdx+1} — ${ITEMS[nextIdx][0].replace(/^[A-Z]/, c=>c.toLowerCase()).replace(/\.$/,"")}.`;
+  else hint.textContent = `Next up: #${nextIdx+1} — ${ITEMS[nextIdx][0]}`;
+
+  // streak: consecutive days ending today or yesterday with at least one completion
+  const days = new Set(Object.values(state).map(t => new Date(t).toDateString()));
+  let streak = 0;
+  let d = new Date();
+  if (!days.has(d.toDateString())) d.setDate(d.getDate()-1);
+  while (days.has(d.toDateString())) { streak++; d.setDate(d.getDate()-1); }
+  document.getElementById("streak").textContent = streak;
+}
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), 1400);
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on", x===b));
+  render();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Clear all your ticks? This can't be undone.")) return;
+  state = {}; save(); render();
+  toast("Cleared — fresh month");
+});
+
+if (Object.keys(state).length && Object.values(state).some(v => new Date(v).getMonth() !== new Date().getMonth())) {
+  document.getElementById("saved").textContent = "Saved on this device — your ticks from earlier are still here.";
+}
+
+updateProgress();
+render();
+</script>
+</body>
+</html>
