@@ -143,6 +143,7 @@
 <div class="tabs" role="tablist">
   <button id="tabJan" class="on" role="tab">January list · 31</button>
   <button id="tabFactory" role="tab">Idea factory</button>
+  <button id="tabTrip" role="tab">Trip kit</button>
 </div>
 
 <!-- ================= JANUARY VIEW ================= -->
@@ -200,6 +201,29 @@
 
   <footer>
     <span class="note">Ticks and your current project are saved on this device.</span>
+  </footer>
+</section>
+
+<!-- ================= TRIP VIEW ================= -->
+<section id="viewTrip" class="view">
+  <div class="factory-top">
+    <h2>On the road: Madurai → Rameswaram → Kanyakumari</h2>
+    <p>Late-January family trip shots. Tap the button, get one, go look for it — plenty left over for the whole trip.</p>
+    <button class="pick-btn" id="tripPickBtn">🎲 Pick a trip shot</button>
+    <p class="active-line" id="tripLastLine"></p>
+  </div>
+
+  <div class="slot" id="tripSlot">
+    <div class="slot-inner" id="tripSlotInner">
+      <div class="slot-idle">Nothing picked yet. The button above is waiting.</div>
+    </div>
+  </div>
+
+  <div class="rack-label">Trip rack — tap a card for the details</div>
+  <div class="rack" id="tripRack"></div>
+
+  <footer>
+    <span class="note">A family trip, so a shot has to fit around people's time. Ask before photographing people or inside temples.</span>
   </footer>
 </section>
 
@@ -496,13 +520,149 @@ pickBtn.addEventListener("click", pickOne);
 /* ---------- tabs ---------- */
 document.getElementById("tabJan").addEventListener("click", () => switchTab("jan"));
 document.getElementById("tabFactory").addEventListener("click", () => switchTab("factory"));
+document.getElementById("tabTrip").addEventListener("click", () => switchTab("trip"));
 function switchTab(which){
-  document.getElementById("tabJan").classList.toggle("on", which==="jan");
-  document.getElementById("tabFactory").classList.toggle("on", which==="factory");
-  document.getElementById("viewJan").classList.toggle("on", which==="jan");
-  document.getElementById("viewFactory").classList.toggle("on", which==="factory");
-  window.scrollTo({top:0});
+  ["jan","factory","trip"].forEach(k => {
+    const key = k.charAt(0).toUpperCase() + k.slice(1);
+    document.getElementById("tab" + key).classList.toggle("on", which === k);
+    document.getElementById("view" + key).classList.toggle("on", which === k);
+  });
+  try { window.scrollTo({top:0}); } catch(e){}
 }
+
+/* ---------- Trip kit ---------- */
+const TRIP = [
+  { id:"gopuram", num:"T1", name:"Gopuram against the sky", place:"Madurai",
+    short:"The temple tower, shot from below, with sky around it.",
+    why:"Madurai's gopurams are tall, layered and painted. Get close and shoot up, or step back so the tower sits clean and let a cloud or a bird cross it.",
+    first:"Walk around the temple once and find the corner where the tower sits clean against the sky. Check the temple's camera rules before carrying a big lens inside." },
+  { id:"corridor", num:"T2", name:"The pillar corridor", place:"Rameswaram",
+    short:"Repeating pillars, one point of view.",
+    why:"Long temple corridors are built for leading lines. Stand at one end and let the pillars repeat into a vanishing point.",
+    first:"Find the longest corridor you're allowed in, stand at its end, get low and line the pillars up." },
+  { id:"bridge", num:"T3", name:"The bridge and the train", place:"Pamban",
+    short:"The sea bridge, with or without a train on it.",
+    why:"Pamban is the classic frame of this coast: the road bridge and the rail bridge side by side. A train on the rail bridge turns it into a story.",
+    first:"Look up the train timing and a shore viewpoint before you go. Take one wide of both bridges and one long shot of the rail bridge alone." },
+  { id:"dhanushkodi", num:"T4", name:"The road that ends in the sea", place:"Dhanushkodi",
+    short:"Empty road, ruins, water on both sides.",
+    why:"A place where the road simply ends at the sea. Leading lines, old ruins and a lot of empty land — the opposite of a crowded temple shot.",
+    first:"Put the road right down the middle of the frame, then turn around for the ruins and a low shot near the water." },
+  { id:"kanyakumari", num:"T5", name:"Sun over the three seas", place:"Kanyakumari",
+    short:"Sun, sea and the Vivekananda Rock as a silhouette.",
+    why:"The only place where three seas meet, and the sun rises and sets over water here. Ferry wakes and the rock memorial in silhouette make an easy, strong frame.",
+    first:"Check the exact sunrise and sunset time, reach 20 minutes early, and keep the horizon level." },
+  { id:"banana", num:"T6", name:"Banana leaf breakfast", place:"Anywhere",
+    short:"Flat lay of the meal, before anyone eats.",
+    why:"A South Indian breakfast on a banana leaf is colour and pattern. Shoot it from directly above, and add a hand for the story.",
+    first:"Put the leaf near a window or under a warm light, shoot straight down, then one close-up of a hand tearing appalam." },
+  { id:"portrait", num:"T7", name:"One portrait, asked nicely", place:"Anywhere",
+    short:"A vendor, a fisherman, a priest, a pilgrim.",
+    why:"The people are the trip's story. Ask with a smile, and show them the photo afterwards.",
+    first:"Ask one person today. One wide shot of them in their place, one close portrait." },
+  { id:"onelens", num:"T8", name:"One lens, whole trip", place:"Anywhere",
+    short:"Leave the other lens at home.",
+    why:"A family trip is not the time to swap lenses every ten minutes. Take one lens, learn it well, and come home knowing it completely.",
+    first:"Pick your lens before packing and leave the rest behind for the whole trip." },
+  { id:"sameframe", num:"T9", name:"The same frame every day", place:"Anywhere",
+    short:"The family's feet, your son at a new place, or the sky at breakfast.",
+    why:"One repeated frame across the trip becomes a ready-made series when you get home and open Immich.",
+    first:"Choose your frame today and shoot it once a day, in the same spot in the picture." }
+];
+
+const TKEY = "trip-factory-v1";
+let tripState = loadTrip();
+function loadTrip(){
+  try { return JSON.parse(localStorage.getItem(TKEY)) || { last:null }; }
+  catch(e){ return { last:null }; }
+}
+function saveTrip(){ localStorage.setItem(TKEY, JSON.stringify(tripState)); }
+
+const tripRack = document.getElementById("tripRack");
+const tripSlot = document.getElementById("tripSlot");
+const tripSlotInner = document.getElementById("tripSlotInner");
+const tripPickBtn = document.getElementById("tripPickBtn");
+const tripLastLine = document.getElementById("tripLastLine");
+
+function renderTripRack(){
+  tripRack.innerHTML = "";
+  TRIP.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "pcard";
+    card.dataset.id = p.id;
+    card.innerHTML = `
+      <div class="pnum">${p.num} · ${p.place}</div>
+      <h3>${p.name}</h3>
+      <p class="pshort">${p.short}</p>
+      <div class="ptags"><span>${p.place}</span><span>Trip</span></div>
+      <div class="pdetail">
+        <p>${p.why}</p>
+        <div class="first"><b>First shot</b>${p.first}</div>
+      </div>`;
+    card.addEventListener("click", () => card.classList.toggle("open"));
+    tripRack.appendChild(card);
+  });
+}
+
+function renderTripSlot(p){
+  if (!p){
+    tripSlot.classList.remove("landed");
+    tripSlotInner.innerHTML = '<div class="slot-idle">Nothing picked yet. The button above is waiting.</div>';
+    return;
+  }
+  tripSlot.classList.add("landed");
+  tripSlotInner.innerHTML = `
+    <div class="slot-kicker">${p.num} · ${p.place}</div>
+    <div class="slot-title">${p.name}</div>
+    <p class="slot-short">${p.short}</p>
+    <div class="slot-box"><b>Why it's the trip</b>${p.why}</div>
+    <div class="slot-box"><b>First shot</b>${p.first}</div>
+    <div class="slot-actions"><button id="tripAgainBtn">Pick again</button></div>`;
+  if (tripSlotInner.animate) tripSlotInner.animate([{opacity:.3, transform:"translateY(6px)"},{opacity:1, transform:"none"}], {duration:220});
+  document.getElementById("tripAgainBtn").addEventListener("click", pickTrip);
+}
+
+function tripById(id){ return TRIP.find(p => p.id === id) || null; }
+
+let pickingTrip = false;
+function pickTrip(){
+  if (pickingTrip) return;
+  pickingTrip = true;
+  tripPickBtn.disabled = true;
+  tripPickBtn.textContent = "Shuffling…";
+  tripSlot.classList.remove("landed");
+
+  const cards = [...tripRack.querySelectorAll(".pcard")];
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steps = reduced ? 0 : 9;
+  let i = 0;
+  let choice = TRIP[Math.floor(Math.random() * TRIP.length)];
+  if (TRIP.length > 1 && choice.id === tripState.last) {
+    choice = TRIP[(TRIP.indexOf(choice) + 1 + Math.floor(Math.random() * (TRIP.length - 1))) % TRIP.length];
+  }
+
+  function tick(){
+    cards.forEach(c => c.classList.remove("flash"));
+    const c = cards[i % cards.length];
+    if (c) c.classList.add("flash");
+    i++;
+    if (i <= steps) {
+      setTimeout(tick, 55 + i * 14);
+    } else {
+      cards.forEach(c => c.classList.remove("flash"));
+      const target = tripRack.querySelector(`.pcard[data-id="${choice.id}"]`);
+      if (target) { target.classList.add("flash"); setTimeout(() => target.classList.remove("flash"), 900); }
+      tripState.last = choice.id; saveTrip();
+      renderTripSlot(choice);
+      tripLastLine.textContent = "Last picked: " + choice.name + " · " + choice.place;
+      pickingTrip = false;
+      tripPickBtn.disabled = false;
+      tripPickBtn.textContent = "🎲 Pick a trip shot";
+    }
+  }
+  tick();
+}
+tripPickBtn.addEventListener("click", pickTrip);
 
 /* ---------- boot ---------- */
 updateProgress();
@@ -511,6 +671,9 @@ renderRack();
 renderActiveLine();
 const lastP = projectById(factory.last);
 if (lastP) renderSlot(lastP, false);
+renderTripRack();
+const lastT = tripById(tripState.last);
+if (lastT) renderTripSlot(lastT);
 </script>
 </body>
 </html>
