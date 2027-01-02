@@ -4,26 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17130f">
-<title>January Photo Bucket List</title>
+<title>Photo Playbook — January List &amp; Idea Factory</title>
 <style>
   :root{
     --bg:#17130f; --card:#221c16; --card2:#2b231b; --line:#3a3027;
     --text:#f2e9dd; --muted:#a89a88; --accent:#e8a24a; --good:#7fc08a;
-    --radius:16px;
+    --blue:#7aa7c7;
+    --radius:16px; --pad:18px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     line-height:1.4;-webkit-font-smoothing:antialiased}
-  body{padding:var(--pad) var(--pad) 120px;max-width:860px;margin:0 auto}
-  :root{--pad:18px}
+  body{padding:var(--pad) var(--pad) 90px;max-width:860px;margin:0 auto}
 
   header{padding:14px 2px 6px}
   .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
   h1{font-size:clamp(26px,7vw,36px);margin:6px 0 4px;font-weight:700;letter-spacing:-.02em}
   .sub{color:var(--muted);font-size:15px;margin:0}
 
-  /* progress panel */
+  /* tabs */
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:16px 0 4px}
+  .tabs button{flex:1;border:0;background:none;color:var(--muted);padding:10px 8px;border-radius:999px;
+    font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  .tabs button.on{background:var(--accent);color:#1d1508}
+
+  /* progress panel (January) */
   .progress{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,rgba(23,19,15,0));
     padding:10px 0 14px;margin-top:4px}
   .prow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
@@ -38,34 +44,30 @@
   .streak b{display:block;font-size:20px;color:var(--accent);line-height:1.1}
   .streak span{font-size:11px;color:var(--muted)}
 
-  /* filters */
   .filters{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;padding-bottom:2px}
   .filters button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);
     padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
   .filters button.on{background:var(--accent);color:#1d1508;border-color:var(--accent)}
 
-  /* list */
-  ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-  li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);padding:13px 14px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s;
+  ul.checklist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  ul.checklist li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:13px 14px;cursor:pointer;transition:background .15s,border-color .15s;
     user-select:none}
-  li:active{transform:scale(.995)}
-  li.done{background:var(--card2);border-color:#3f5238}
-  li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:#6b7a5f}
+  ul.checklist li:active{transform:scale(.995)}
+  ul.checklist li.done{background:var(--card2);border-color:#3f5238}
+  ul.checklist li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:#6b7a5f}
   .box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #5b4d3d;margin-top:1px;
     display:grid;place-items:center;transition:all .15s}
-  li.done .box{background:var(--good);border-color:var(--good)}
+  ul.checklist li.done .box{background:var(--good);border-color:var(--good)}
   .box svg{opacity:0;transition:opacity .15s}
-  li.done .box svg{opacity:1}
+  ul.checklist li.done .box svg{opacity:1}
   .body{flex:1;min-width:0}
   .num{color:var(--accent);font-weight:700;font-size:13px;margin-right:6px}
   .title{font-size:16px}
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .tag{font-size:11px;letter-spacing:.04em;color:var(--muted);background:#2a221b;border-radius:6px;padding:2px 7px}
-  .when{font-size:11px;color:var(--good);padding:2px 0}
-  li.done .when{display:inline}
-  .when{display:none}
-
+  .when{font-size:11px;color:var(--good);padding:2px 0;display:none}
+  ul.checklist li.done .when{display:inline}
   .empty{color:var(--muted);text-align:center;padding:30px 0;font-size:14px}
 
   footer{margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -73,53 +75,138 @@
     padding:8px 14px;font-size:13px;cursor:pointer}
   .note{color:var(--muted);font-size:12px}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#f2e9dd;color:#1d1508;
-    padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:all .25s;pointer-events:none}
+    padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:20}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== Idea factory ===== */
+  .factory-top{background:linear-gradient(160deg,#2a2016,#221c16 60%);border:1px solid #4a3a26;
+    border-radius:22px;padding:18px;margin-top:14px;position:relative;overflow:hidden}
+  .factory-top:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,162,74,.18),rgba(232,162,74,0) 70%)}
+  .factory-top h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+  .factory-top p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .pick-btn{width:100%;border:0;border-radius:16px;background:var(--accent);color:#1d1508;
+    font-size:17px;font-weight:700;padding:15px;cursor:pointer;letter-spacing:.01em;
+    box-shadow:0 6px 20px rgba(232,162,74,.18);transition:transform .1s,opacity .15s}
+  .pick-btn:active{transform:scale(.98)}
+  .pick-btn[disabled]{opacity:.6;cursor:default}
+  .active-line{margin:12px 0 0;font-size:13px;color:var(--good);min-height:18px}
+  .active-line b{color:var(--text)}
+
+  .slot{margin-top:14px;border-radius:22px;border:1px dashed #5a4932;padding:2px;background:#1d1712;transition:border-color .2s}
+  .slot.landed{border-style:solid;border-color:var(--accent)}
+  .slot-inner{padding:16px;border-radius:20px;background:var(--card)}
+  .slot-idle{color:var(--muted);font-size:14px;text-align:center;padding:18px 8px}
+  .slot-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .slot-title{font-size:22px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+  .slot-short{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .slot-box{background:#1c1611;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;font-size:14px}
+  .slot-box b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;font-weight:700}
+  .slot-actions{display:flex;gap:8px;margin-top:12px}
+  .slot-actions button{flex:1;border-radius:12px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;
+    background:none;border:1px solid var(--line);color:var(--text)}
+  .slot-actions button.primary{background:var(--good);border-color:var(--good);color:#12210f}
+
+  .rack-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 2px 10px}
+  .rack{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:620px){.rack{grid-template-columns:1fr 1fr}}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;
+    cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .2s;position:relative;overflow:hidden}
+  .pcard:hover{border-color:#5a4932}
+  .pcard.flash{border-color:var(--accent);background:#2a2118;transform:scale(1.02);box-shadow:0 8px 24px rgba(232,162,74,.15)}
+  .pcard.on{border-color:var(--good)}
+  .pcard .badge{position:absolute;top:12px;right:12px;font-size:10px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;background:var(--good);color:#12210f;padding:2px 8px;border-radius:999px}
+  .pcard .pnum{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+  .pcard h3{margin:3px 0 4px;font-size:17px;letter-spacing:-.01em;padding-right:60px}
+  .pcard .pshort{color:var(--muted);font-size:13.5px;margin:0}
+  .pcard .ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pcard .ptags span{font-size:11px;color:var(--muted);background:#2a221b;border-radius:6px;padding:2px 7px}
+  .pcard .pdetail{max-height:0;overflow:hidden;transition:max-height .25s ease}
+  .pcard.open .pdetail{max-height:360px}
+  .pcard .pdetail p{font-size:13.5px;color:#d6c9b8;margin:10px 0 0}
+  .pcard .pdetail .first{margin-top:8px;padding:9px 10px;border-radius:10px;background:#1c1611;border:1px solid var(--line);font-size:13.5px}
+  .pcard .pdetail .first b{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+  .view{display:none}
+  .view.on{display:block}
+  @media (prefers-reduced-motion: reduce){ .pcard,.pick-btn,*{transition:none!important} }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="kicker">31 ideas · one month</div>
-  <h1>January Photo Bucket List</h1>
-  <p class="sub">One small photo a day. No pressure to do all of them, just pick up the camera.</p>
+  <div class="kicker">Aditya's photo playbook</div>
+  <h1>Pick up the camera.</h1>
+  <p class="sub">A January checklist, and a little idea factory when whimsy hits.</p>
 </header>
 
-<div class="progress">
-  <div class="prow">
-    <div class="ring">
-      <svg width="56" height="56" viewBox="0 0 56 56">
-        <circle cx="28" cy="28" r="24" fill="none" stroke="#3a3027" stroke-width="5"/>
-        <circle id="ringFill" cx="28" cy="28" r="24" fill="none" stroke="#e8a24a" stroke-width="5"
-          stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
-      </svg>
-      <div class="pct" id="pct">0%</div>
+<div class="tabs" role="tablist">
+  <button id="tabJan" class="on" role="tab">January list · 31</button>
+  <button id="tabFactory" role="tab">Idea factory</button>
+</div>
+
+<!-- ================= JANUARY VIEW ================= -->
+<section id="viewJan" class="view on">
+  <div class="progress">
+    <div class="prow">
+      <div class="ring">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="#3a3027" stroke-width="5"/>
+          <circle id="ringFill" cx="28" cy="28" r="24" fill="none" stroke="#e8a24a" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+        </svg>
+        <div class="pct" id="pct">0%</div>
+      </div>
+      <div class="ptext">
+        <b id="count">0 of 31 done</b>
+        <span id="nextHint">Start with #1 — morning coffee or tea.</span>
+      </div>
+      <div class="streak"><b id="streak">0</b><span>day streak</span></div>
     </div>
-    <div class="ptext">
-      <b id="count">0 of 31 done</b>
-      <span id="nextHint">Start with #1 — morning coffee or tea.</span>
-    </div>
-    <div class="streak"><b id="streak">0</b><span>day streak</span></div>
   </div>
-</div>
 
-<div class="filters" id="filters">
-  <button data-f="all" class="on">All 31</button>
-  <button data-f="todo">To shoot</button>
-  <button data-f="done">Done</button>
-</div>
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">All 31</button>
+    <button data-f="todo">To shoot</button>
+    <button data-f="done">Done</button>
+  </div>
 
-<ul id="list"></ul>
-<p class="empty" id="empty" hidden>Nothing here yet. Switch the filter and keep shooting.</p>
+  <ul class="checklist" id="list"></ul>
+  <p class="empty" id="empty" hidden>Nothing here yet. Switch the filter and keep shooting.</p>
 
-<footer>
-  <span class="note" id="saved">Saved on this device</span>
-  <button class="reset" id="reset">Reset all</button>
-</footer>
+  <footer>
+    <span class="note" id="saved">Saved on this device</span>
+    <button class="reset" id="reset">Reset all</button>
+  </footer>
+</section>
+
+<!-- ================= FACTORY VIEW ================= -->
+<section id="viewFactory" class="view">
+  <div class="factory-top">
+    <h2>What should I shoot?</h2>
+    <p>Seven projects from the DPS list that fit you. Tap the button and let the machine decide — start whenever the mood takes you.</p>
+    <button class="pick-btn" id="pickBtn">🎲 Pick one for me</button>
+    <p class="active-line" id="activeLine"></p>
+  </div>
+
+  <div class="slot" id="slot">
+    <div class="slot-inner" id="slotInner">
+      <div class="slot-idle">Nothing picked yet. The button above is waiting.</div>
+    </div>
+  </div>
+
+  <div class="rack-label">The rack — tap a card for the details</div>
+  <div class="rack" id="rack"></div>
+
+  <footer>
+    <span class="note">Ticks and your current project are saved on this device.</span>
+  </footer>
+</section>
 
 <div class="toast" id="toast"></div>
 
 <script>
+/* ---------- January list ---------- */
 const ITEMS = [
   ["Photograph your morning coffee or tea.", "Light"],
   ["Capture the first sunlight entering your room.", "Light"],
@@ -202,14 +289,12 @@ function updateProgress(){
   document.getElementById("pct").textContent = pct + "%";
   ring.style.strokeDashoffset = CIRC * (1 - done/total);
 
-  // next hint
   const nextIdx = ITEMS.findIndex((_,i)=> !state[i]);
   const hint = document.getElementById("nextHint");
   if (nextIdx === -1) hint.textContent = "All 31 done. That's a full month of looking.";
   else if (done === 0) hint.textContent = `Start with #${nextIdx+1} — ${ITEMS[nextIdx][0].replace(/^[A-Z]/, c=>c.toLowerCase()).replace(/\.$/,"")}.`;
   else hint.textContent = `Next up: #${nextIdx+1} — ${ITEMS[nextIdx][0]}`;
 
-  // streak: consecutive days ending today or yesterday with at least one completion
   const days = new Set(Object.values(state).map(t => new Date(t).toDateString()));
   let streak = 0;
   let d = new Date();
@@ -223,7 +308,7 @@ function toast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> t.classList.remove("show"), 1400);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), 1600);
 }
 
 document.getElementById("filters").addEventListener("click", e => {
@@ -239,12 +324,193 @@ document.getElementById("reset").addEventListener("click", () => {
   toast("Cleared — fresh month");
 });
 
-if (Object.keys(state).length && Object.values(state).some(v => new Date(v).getMonth() !== new Date().getMonth())) {
-  document.getElementById("saved").textContent = "Saved on this device — your ticks from earlier are still here.";
+/* ---------- Idea factory ---------- */
+const PROJECTS = [
+  {
+    id:"subject", num:"01", name:"One subject, one month", short:"Only one thing, every day for 30 days.",
+    tags:["30 days","Daily"], time:"30 days",
+    why:"The best next step after the January list. Shoot the same subject every day, but change one thing each time: the hour, the distance, the lens, the background or the light.",
+    first:"Pick your subject today. Three good ones: your son, your street, morning light in the house."
+  },
+  {
+    id:"bw", num:"02", name:"Black and white month", short:"Monochrome only, for 30 days.",
+    tags:["30 days","Colour"], time:"30 days",
+    why:"Set the X-T5 to a black-and-white film simulation and shoot everything that way. It costs nothing, it's fast, and it trains your eye for light and shape.",
+    first:"Find the B&W film simulations in the X-T5 menu and pick one. Shoot your first frame in it today."
+  },
+  {
+    id:"old", num:"03", name:"Study your old photos", short:"Mine your Immich library for what you really shoot.",
+    tags:["No camera","Evening"], time:"An evening (or a few)",
+    why:"There are about 24k photos in Immich already. Look for the patterns: what do you always stop on, and what do you scroll straight past? It's the cheapest way to find your own taste.",
+    first:"Open Immich, sort by date taken, scroll a year back and mark ten favourites."
+  },
+  {
+    id:"print", num:"04", name:"Collection, then print", short:"Ten to twelve old photos, chosen and printed small.",
+    tags:["Prints","Portfolio"], time:"A weekend",
+    why:"Turns a folder into a body of work. It feeds aditya-bharadwaj.com, and a print on a wall is something a phone screen can never be.",
+    first:"Make an album in Immich called 'Collection 01' and add the first three photos."
+  },
+  {
+    id:"lens", num:"05", name:"One camera, one lens", short:"One body, one lens. Nothing else.",
+    tags:["30 days","Constraint"], time:"30 days",
+    why:"A constraint that forces you to see instead of swapping gear. No prime? Tape a zoom at one focal length and leave it there.",
+    first:"Mount your one lens and put the rest in the cupboard for 30 days."
+  },
+  {
+    id:"day", num:"06", name:"Day in the life", short:"One person or place, six shots, one day.",
+    tags:["One day","Story"], time:"One day",
+    why:"A whole story in six frames: a wide shot of the place, a telling detail, hands at work, a quiet moment, a portrait, and a closing shot. Perfect for a weekend with family.",
+    first:"Choose your subject and your day. Sketch the six shots before you start."
+  },
+  {
+    id:"week", num:"07", name:"52-week project", short:"One photo a week for a year.",
+    tags:["A year","Weekly"], time:"A year",
+    why:"The long game. One photo a week on the same subject or theme. Best started once a monthly rhythm has already stuck.",
+    first:"Pick your subject and the weekday you'll shoot. Put it in your calendar."
+  }
+];
+
+const PKEY = "photo-factory-v1";
+let factory = loadFactory();
+function loadFactory(){
+  try { return JSON.parse(localStorage.getItem(PKEY)) || { active:null, last:null }; }
+  catch(e){ return { active:null, last:null }; }
+}
+function saveFactory(){ localStorage.setItem(PKEY, JSON.stringify(factory)); }
+
+const rackEl = document.getElementById("rack");
+const slotEl = document.getElementById("slot");
+const slotInner = document.getElementById("slotInner");
+const pickBtn = document.getElementById("pickBtn");
+const activeLine = document.getElementById("activeLine");
+
+function projectById(id){ return PROJECTS.find(p => p.id === id) || null; }
+
+function renderRack(){
+  rackEl.innerHTML = "";
+  PROJECTS.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "pcard" + (factory.active === p.id ? " on" : "");
+    card.dataset.id = p.id;
+    card.innerHTML = `
+      ${factory.active === p.id ? '<span class="badge">On now</span>' : ''}
+      <div class="pnum">${p.num} · ${p.time}</div>
+      <h3>${p.name}</h3>
+      <p class="pshort">${p.short}</p>
+      <div class="ptags">${p.tags.map(t=>`<span>${t}</span>`).join("")}</div>
+      <div class="pdetail">
+        <p>${p.why}</p>
+        <div class="first"><b>First shot</b>${p.first}</div>
+      </div>`;
+    card.addEventListener("click", () => card.classList.toggle("open"));
+    rackEl.appendChild(card);
+  });
 }
 
+function renderSlot(p, animateLand){
+  if (!p){
+    slotEl.classList.remove("landed");
+    slotInner.innerHTML = '<div class="slot-idle">Nothing picked yet. The button above is waiting.</div>';
+    return;
+  }
+  slotEl.classList.add("landed");
+  slotInner.innerHTML = `
+    <div class="slot-kicker">${p.num} · ${p.time}</div>
+    <div class="slot-title">${p.name}</div>
+    <p class="slot-short">${p.short}</p>
+    <div class="slot-box"><b>Why it's you</b>${p.why}</div>
+    <div class="slot-box"><b>First shot</b>${p.first}</div>
+    <div class="slot-actions">
+      ${factory.active === p.id
+        ? `<button class="primary" id="stopBtn">This is my project — tap to stop</button>`
+        : `<button class="primary" id="startBtn">Start this one</button>`}
+      <button id="againBtn">Pick again</button>
+    </div>`;
+  if (animateLand && slotInner.animate) { slotInner.animate([{opacity:.3, transform:"translateY(6px)"},{opacity:1, transform:"none"}], {duration:220}); }
+
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) startBtn.addEventListener("click", () => {
+    factory.active = p.id; factory.last = p.id; saveFactory();
+    renderRack(); renderSlot(p, true); renderActiveLine();
+    toast("Started — go shoot.");
+  });
+  const stopBtn = document.getElementById("stopBtn");
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    factory.active = null; saveFactory();
+    renderRack(); renderSlot(p, false); renderActiveLine();
+    toast("Stopped. Pick again any time.");
+  });
+  document.getElementById("againBtn").addEventListener("click", () => pickOne());
+}
+
+function renderActiveLine(){
+  const p = projectById(factory.active);
+  activeLine.innerHTML = p ? `On now: <b>${p.name}</b>` : "";
+}
+
+let picking = false;
+function pickOne(){
+  if (picking) return;
+  picking = true;
+  pickBtn.disabled = true;
+  pickBtn.textContent = "Shuffling…";
+  slotEl.classList.remove("landed");
+
+  const cards = [...rackEl.querySelectorAll(".pcard")];
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steps = reduced ? 0 : 9;
+  let i = 0;
+
+  // pick a random project different from the last one
+  let choice = PROJECTS[Math.floor(Math.random() * PROJECTS.length)];
+  if (PROJECTS.length > 1 && choice.id === factory.last) {
+    choice = PROJECTS[(PROJECTS.indexOf(choice) + 1 + Math.floor(Math.random() * (PROJECTS.length - 1))) % PROJECTS.length];
+  }
+
+  function tick(){
+    cards.forEach(c => c.classList.remove("flash"));
+    const c = cards[i % cards.length];
+    if (c) c.classList.add("flash");
+    i++;
+    if (i <= steps) {
+      setTimeout(tick, 55 + i * 14);
+    } else {
+      cards.forEach(c => c.classList.remove("flash"));
+      const target = rackEl.querySelector(`.pcard[data-id="${choice.id}"]`);
+      if (target) {
+        target.classList.add("flash");
+        setTimeout(() => target.classList.remove("flash"), 900);
+      }
+      factory.last = choice.id; saveFactory();
+      renderSlot(choice, true);
+      picking = false;
+      pickBtn.disabled = false;
+      pickBtn.textContent = "🎲 Pick one for me";
+    }
+  }
+  tick();
+}
+
+pickBtn.addEventListener("click", pickOne);
+
+/* ---------- tabs ---------- */
+document.getElementById("tabJan").addEventListener("click", () => switchTab("jan"));
+document.getElementById("tabFactory").addEventListener("click", () => switchTab("factory"));
+function switchTab(which){
+  document.getElementById("tabJan").classList.toggle("on", which==="jan");
+  document.getElementById("tabFactory").classList.toggle("on", which==="factory");
+  document.getElementById("viewJan").classList.toggle("on", which==="jan");
+  document.getElementById("viewFactory").classList.toggle("on", which==="factory");
+  window.scrollTo({top:0});
+}
+
+/* ---------- boot ---------- */
 updateProgress();
 render();
+renderRack();
+renderActiveLine();
+const lastP = projectById(factory.last);
+if (lastP) renderSlot(lastP, false);
 </script>
 </body>
 </html>
